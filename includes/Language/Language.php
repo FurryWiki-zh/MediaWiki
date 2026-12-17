@@ -1735,8 +1735,8 @@ class Language implements Bcp47Code {
 				}
 				$gm = ( $gm - 3 ) % 12;
 			}
-		} elseif ( $cName === 'minguo' || $cName === 'juche' ) {
-			# Minguo dates
+		} elseif ( $cName === 'juche' ) {
+			# Juche dates
 			# Deduct 1911 years from the Gregorian calendar
 			# Months and days are identical
 			$gy_offset = $gy - 1911;
