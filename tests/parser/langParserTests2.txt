@@ -861,10 +861,10 @@ language=zh htmlVariantLanguage=zh,zh-hans,zh-cn,zh-my,zh-sg,zh-hant,zh-hk,zh-mo
 !! wikitext
 -{D|zh-cn:气气气;zh-hk:馬馬馬;zh-tw:電電電;}-
 !! html/php
-<p>大陆：气气气；香港：馬馬馬；臺灣：電電電；
+<p>大陆：气气气；中國香港：馬馬馬；中國臺灣：電電電；
 </p>
 !! html/parsoid+langconv
-<p><span typeof="mw:LanguageVariant" data-mw-variant='{"describe":true,"twoway":[{"l":"zh-cn","t":"气气气"},{"l":"zh-hk","t":"馬馬馬"},{"l":"zh-tw","t":"電電電"}]}'>大陆：气气气；香港：馬馬馬；臺灣：電電電；</span></p>
+<p><span typeof="mw:LanguageVariant" data-mw-variant='{"describe":true,"twoway":[{"l":"zh-cn","t":"气气气"},{"l":"zh-hk","t":"馬馬馬"},{"l":"zh-tw","t":"電電電"}]}'>大陆：气气气；中國香港：馬馬馬；中國臺灣：電電電；</span></p>
 !! end
 
 !! test
@@ -894,12 +894,12 @@ language=zh htmlVariantLanguage=zh-Hans-CN
 -{N|sr-Cyrl}-
 !! html/php
 <p>大陆
-</p><p>臺灣
+</p><p>中國臺灣
 </p><p>српски (ћирилица)
 </p>
 !! html/parsoid+langconv
 <p><span typeof="mw:LanguageVariant" data-mw-variant='{"name":{"t":"zh-cn"}}'>大陆</span></p>
-<p><span typeof="mw:LanguageVariant" data-mw-variant='{"name":{"t":"zh-tw"}}'>臺灣</span></p>
+<p><span typeof="mw:LanguageVariant" data-mw-variant='{"name":{"t":"zh-tw"}}'>中國臺灣</span></p>
 <p><span typeof="mw:LanguageVariant" data-mw-variant='{"name":{"t":"sr-Cyrl"}}'>српски (ћирилица)</span></p>
 !! end
 
