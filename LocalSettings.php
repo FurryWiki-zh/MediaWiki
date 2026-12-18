@@ -1,394 +1,265 @@
 <?php
-## 设置用户代理
-ini_set('user_agent', 'FurryWiki/1.0 (https://furrywiki.org.cn)');
-
-## 防止外部执行PHP
+## 防止外部执行 PHP
 if ( !defined( 'MEDIAWIKI' ) ) {
 	exit;
 }
 
-## 取消内容压缩
-#$wgDisableOutputCompression = true;
+## PHP stream 用户代理（MediaWiki HTTP 客户端 UA 由 $wgHTTPUserAgentContact/CanonicalServer 生成）
+ini_set( 'user_agent', 'FurryWiki/1.0 (https://furrywiki.org.cn)' );
 
-## {{Sitename}}名称
+## 路径与缓存目录
+$furryWikiSettingsPath = "/www/wwwroot/mw-utils/FurryWiki-Settings";
+$furryWikiExtensionsPath = "/www/wwwroot/mw-utils/FurryWiki-Extensions";
+$furryWikiSkinsPath = "/www/wwwroot/mw-utils/FurryWiki-Skins";
+$wgCacheDirectory = "$IP/cache";
+
+## 站点名称
 $wgSitename = "福瑞百科";
 
-# 站点语言代码及变体
+## 站点语言、变体与时区
 $wgLanguageCode = "zh";
 $wgDefaultLanguageVariant = "zh-cn";
-$wgVariantArticlePath = "/$2/$1";
-# Time zone
 $wgLocaltimezone = "Asia/Shanghai";
 date_default_timezone_set( $wgLocaltimezone );
 
-## 脚本目录
+## 站点地址与 HTTPS
+// $wgServer 使用协议相对地址，$wgSecureLogin 才能真正生效（1.47 Setup.php 要求）；
+// $wgCanonicalServer 固定为 HTTPS，供规范链接、邮件和 HTTP User-Agent 使用。
+$wgServer = "//furrywiki.org.cn";
+$wgCanonicalServer = "https://furrywiki.org.cn";
+$wgSecureLogin = true;
+
+## 脚本目录与短链接
 $wgScriptPath = "";
-
-## 条目地址（短链接）
 $wgArticlePath = "/wiki/$1";
+// 启用 /zh-cn/... 等语言变体路径，不同变体使用不同 URL。
+$wgVariantArticlePath = "/$2/$1";
 $wgUsePathInfo = true;
-
-## 性能限制
-$wgMaxArticleSize = 81920;
-$wgAPIMaxResultSize = 335544320;
-$wgMemoryLimit = "512M";
-
-## git版本显示
-$wgGitBin = '/usr/bin/git';
-$wgGitRepositoryViewers['https://github.com/(.*?)(.git)?'] = 'https://github.com/$1/commit/%H';
-$wgGitRepositoryViewers['https://ghfast.top/https://github.com/(.*?)(.git)?'] = 'https://github.com/$1/commit/%H';
-$wgGitRepositoryViewers['https://gitee.com/(.*?)(.git)?'] = 'https://gitee.com/$1/commit/%H';
-$wgGitInfoCacheDirectory = "/www/wwwroot/MediaWiki/cache/gitinfo";
-
-## 域名地址
-$wgServer = "https://furrywiki.org.cn";
-
-## SEO规范网址
-$wgEnableCanonicalServerLink = true;
-
-## 限制sitemap生成范围
-$wgSitemapNamespaces = [
-    0,
-    4,  // Project
-    6,  // File
-    12, // Help
-    14, // Category
-];
-
-## iOS“添加到主页”指定图标
-$wgAppleTouchIcon = "https://image.furrywiki.org.cn/resources/apple-touch-icon.png";
-
-## 静态资源地址
 $wgResourceBasePath = $wgScriptPath;
 
-# 启用全站JavaScript/CSS样式
+## SEO 与站点地图
+$wgEnableCanonicalServerLink = true;
+$wgSitemapNamespaces = [
+	0,
+	4,  // Project
+	6,  // File
+	12, // Help
+	14, // Category
+];
+
+## 移动端图标与静态资源
+$wgAppleTouchIcon = "https://image.furrywiki.org.cn/resources/apple-touch-icon.png";
 $wgUseSiteJs = true;
 $wgUseSiteCss = true;
-//$wgResourceLoaderEnableJSProfiler = true;
 
-## 福瑞百科Logo、favicon图标
+## 站点 Logo 与 favicon
 $wgLogos = [
 	'1x' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg",
-	'1.5x' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg", // optional if you want to support browsers with SVG support with an SVG logo.
-	'2x' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg", // optional if you want to support browsers with SVG support with an SVG logo.
+	'1.5x' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg",
+	'2x' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg",
 	'icon' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg",
-	'svg' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg", // optional if you want to support browsers with SVG support with an SVG logo.
-	//'wordmark' => [
-		//'src' => "https://image.furrywiki.org.cn/4/4f/福瑞百科概念文字标志.svg",	// path to wordmark version
-		//'1x' => "https://image.furrywiki.org.cn/4/4f/福瑞百科概念文字标志.svg",		// optional if you want to support browsers with SVG support with an SVG logo.
-		//'width' => 145,
-		//'height' => 45,
-	//],
+	'svg' => "https://image.furrywiki.org.cn/2/27/%E7%A6%8F%E7%91%9E%E7%99%BE%E7%A7%91%E7%BE%BD%E6%AF%9B%E6%A0%87%E8%AF%86.svg",
 ];
 $wgFavicon = "https://furrywiki.org.cn/favicon.ico";
 
-# 利用钩子添加主题色
-#$wgHooks['BeforePageDisplay'][] = function (Outputpage $out, Skin $skin) {
-#    $out->addMeta('theme-color', '#338c60');
-#};
+## 资源上限与内存
+// 单位 KiB；4096 KiB = 4 MiB，与 LoadExtensions 中 Parsoid wt2html 上限一致。
+$wgMaxArticleSize = 4096;
+// API 最大返回大小，需不小于 $wgMaxArticleSize * 1024；16 MiB 兼顾大查询与内存占用。
+$wgAPIMaxResultSize = 16 * 1024 * 1024;
+// MediaWiki 运行所需的最低内存；低于此值时核心会尝试提高 PHP memory_limit。
+$wgMemoryLimit = "512M";
+
+## Git 版本显示
+$wgGitRepositoryViewers['https://ghfast\.top/https://github\.com/(.*?)(\.git)?'] = 'https://github.com/$1/commit/%H';
+$wgGitRepositoryViewers['https://gitee\.com/(.*?)(\.git)?'] = 'https://gitee.com/$1/commit/%H';
+$wgGitRepositoryViewers['https://git.qiuwen.net.cn/(.*?)(.git)?'] = 'https://git.qiuwen.net.cn/$1/commit/%H';
 
 ## 邮件系统
-require_once "/www/wwwroot/mw-utils/FurryWiki-Settings/EmailSmtpPassword.php";
+require_once "$furryWikiSettingsPath/EmailSmtpPassword.php";
 $wgEnableEmail = true;
-$wgEnableUserEmail = true; # 用户可调整
+$wgEnableUserEmail = true; // 用户可调整
 $wgAllowHTMLEmail = true;
 $wgEmergencyContact = "zorua@vip.qq.com";
 $wgPasswordSender = "no-reply@notice.furrywiki.org.cn";
-$wgEnotifUserTalk = true; # 用户可调整
-$wgEnotifWatchlist = true; # 用户可调整
+$wgEnotifUserTalk = true; // 用户可调整
+$wgEnotifWatchlist = true; // 用户可调整
 $wgEmailAuthentication = true;
-$wgUserEmailConfirmationTokenExpiry = 1800;
+$wgUserEmailConfirmationTokenExpiry = 60 * 60 * 24; // 1 day
 $wgEmailConfirmToEdit = true;
 
 ## 数据库设置
-require_once "/www/wwwroot/mw-utils/FurryWiki-Settings/DBPassword.php";
-
-# 数据库表结构设置
-$wgDBTableOptions = "ENGINE=InnoDB, DEFAULT CHARSET=binary";
-
-# 共享数据表
-# $wgSharedDB 未启用时无效
-$wgSharedTables[] = "actor";
+require_once "$furryWikiSettingsPath/DBPassword.php";
 
 ## 缓存设置
-# 缓存类型
+// 主缓存、解析缓存、消息缓存使用本机共享内存（APCu）；会话缓存使用 Memcached。
 $wgMainCacheType = CACHE_ACCEL;
-$wgParserCacheType = CACHE_ACCEL; // optional
-$wgMessageCacheType = CACHE_ACCEL; // optional
+$wgParserCacheType = CACHE_ACCEL;
+$wgMessageCacheType = CACHE_ACCEL;
 $wgSessionCacheType = CACHE_MEMCACHED;
 $wgMemCachedPersistent = true;
 
-// Alpha: Redis
+// 解析缓存保留 7 天，编辑时自动失效。
+$wgParserCacheExpireTime = 60 * 60 * 24 * 7; // 7 days
 
-$wgParserCacheExpireTime = 60 * 60 * 24; // 1 week
-
-# i18n/l10n缓存、侧边栏缓存、扩展缓存
+// 侧边栏缓存保留 7 天。
 $wgEnableSidebarCache = true;
+$wgSidebarCacheExpiry = 60 * 60 * 24 * 7; // 7 days
+
+// 本地消息缓存（使用 APC/APCu）。
 $wgUseLocalMessageCache = true;
-$wgSidebarCacheExpiry = 60480;
+
+// l10n 缓存：静态 PHP 数组文件；manualRecache 时需手动运行 rebuildLocalisationCache.php。
 $wgLocalisationCacheConf = [
-	'class' => LocalisationCache::class,
 	'store' => 'array',
-	'storeClass' => false,
-	'storeServer' => [],
-	'forceRecache' => false,
-	'storeDirectory' => __DIR__ . "/cache/l10n",
+	'storeDirectory' => "$wgCacheDirectory/l10n",
 	'manualRecache' => true,
 ];
 
-# beta: ResorceLoader缓存控制
+// ResourceLoader 缓存控制：版本化资源 30 天，未版本化 5 分钟。
 $wgResourceLoaderMaxage = [
 	'versioned' => 30 * 24 * 60 * 60, // 30 days
 	'unversioned' => 5 * 60 // 5 minutes
 ];
 
-## 使用GZIP
-$wgUseGzip = true;
+## 文件缓存与 CDN
+// 文件缓存将匿名用户页面缓存在本地（与 l10n/gitinfo 分目录存放）。
+$wgUseFileCache = true;
+$wgFileCacheDirectory = "$wgCacheDirectory/filecache";
+$wgUseGzip = true; // 文件缓存使用 gzip（需 zlib）
+
+// 腾讯云 EdgeOne 的真实客户端 IP 已由源站 Nginx 通过 real_ip_header EO-Client-IP 写入 REMOTE_ADDR，
+// MediaWiki 直接使用 REMOTE_ADDR，无需信任任意代理的 X-Forwarded-For。
+$wgUseCdn = true;
 
 ## 性能模式
 $wgMiserMode = true;
 
-## 文件上传功能，上传大小由PHP POST值控制
+## 文件上传与媒体
+// 上传大小还受 PHP upload_max_filesize / post_max_size 限制。
 $wgEnableUploads = true;
 $wgAllowCopyUploads = true;
 $wgCopyUploadsFromSpecialUpload = true;
-$wgUseImageResize = true;
 $wgUseImageMagick = true;
 $wgMaxUploadSize = [
-    '*' => 750 * 1024 * 1024, // 750 MB
-    'url' => 2 * 1024 * 1024 * 1024, // 1 GB
+	'*' => 750 * 1024 * 1024, // 750 MB
+	'url' => 1024 * 1024 * 1024, // 1 GB
 ];
-#$wgImageMagickConvertCommand = '/usr/local/ImageMagick-7.1.0/bin/convert';
 $wgDefaultUserOptions['imagesize'] = 2;
 $wgResponsiveImages = true;
 $wgNativeImageLazyLoading = true;
 $wgFileExtensions = array_merge(
-    $wgFileExtensions, [
-        'svg', 'pdf', 'mp4'
-    ]
+	$wgFileExtensions, [
+		'svg', 'pdf', 'mp4',
+	]
 );
-$wgAllowTitlesInSVG = true;
 $wgSVGConverter = 'rsvg';
 $wgSVGMaxSize = 4096;
-$wgMediaInTargetLanguage = true;
-$wgMaxImageArea = false;
-$wgMaxAnimatedGifArea = 10e7; // 100MP
-
-# 拒绝使用维基共享资源（commons）
-$wgUseInstantCommons = false;
-
-# 向 WMF 上报信息
-$wgPingback = false;
-
-## 缓存目录，公共不可读写
-$wgCacheDirectory = "$IP/cache";
-
-# 文件缓存
-$wgUseFileCache = true;
-$wgFileCacheDirectory = $wgCacheDirectory;
+// Thumbro 接管位图缩略图时会绕过核心上限；此值作为回退保护，100 MP 覆盖超大图。
+$wgMaxImageArea = 100_000_000; // 100 MP
+$wgMaxAnimatedGifArea = 100_000_000; // 100 MP
+$wgUseInstantCommons = false; // 不使用维基共享资源
+$wgPingback = false; // 不向 WMF 上报
+$wgUploadNavigationUrl = '/wiki/Special:UploadWizard';
+$wgForeignUploadTargets = [];
 
 ## SecretKeys
-require_once "/www/wwwroot/mw-utils/FurryWiki-Settings/SecretKeys.php";
+require_once "$furryWikiSettingsPath/SecretKeys.php";
 
-## Changing this will log out all existing sessions.
+// 修改此值会使所有现有会话失效。
 $wgAuthenticationTokenVersion = "1";
 
-## 版权声明相关
-$wgRightsPage = ""; # Set to the title of a wiki page that describes your license/copyright
+## 版权声明
 $wgRightsUrl = "https://creativecommons.org/licenses/by-sa/4.0/deed.zh-hans";
 $wgRightsText = "知识共享：署名-相同方式共享 4.0";
-$wgRightsIcon = "$wgResourceBasePath/resources/assets/licenses/cc-by-sa.png";
+$wgRightsIcon = "$wgResourceBasePath/resources/assets/cc-by-sa.svg";
 
-# Diff引擎
-$wgDiffEngine = "wikidiff2";
-$wgDiff3 = "/usr/bin/diff3";
-
-# 编辑缓存
+## Diff 与编辑恢复
+$wgDiffEngine = "wikidiff2"; // 需已安装 wikidiff2 PHP 扩展
 $wgEnableEditRecovery = true;
 $wgEditRecoveryExpiry = 60 * 60 * 24 * 7; // 7 days
 
-# The following permissions were set based on your choice in the installer
-$wgApiFrameOptions = 'SAMEORIGIN';
-
-// CDN
-$wgUseCdn = true;
-$wgUsePrivateIPs = true;
-$wgCdnServersNoPurge[] = "0.0.0.0/0";
-#$wgCdnServersNoPurge[] = "103.15.97.0/24";
-#$wgCdnServersNoPurge[] = "49.7.41.0/24";
-#$wgCdnServersNoPurge[] = "36.110.205.0/24";
-
-## 旧版imagetag配置
-$wgAllowImageTag = true;
-
-$wgShowExceptionDetails = true;
-
+## API 与安全
+$wgApiFrameOptions = 'SAMEORIGIN'; // 允许同源嵌入，供小工具/小部件使用
+$wgShowExceptionDetails = true; // 按运维要求保留异常堆栈输出
 $wgAllowUserJs = true;
 $wgAllowUserCss = true;
-$wgAllowSiteCSSOnRestrictedPages = true;
+$wgAllowSiteCSSOnRestrictedPages = true; // 允许受限页面加载站点 CSS
 
-$wgPFEnableStringFunctions = true;
+## 编辑、权限与导入
+$wgPFEnableStringFunctions = true; // ParserFunctions 字符串函数（需在扩展加载前设置）
+$wgFixDoubleRedirects = true; // 修复页面移动产生的双重重定向（风险已知，保留）
 
-## 空编辑摘要提醒
-#$wgDefaultUserOptions['forceeditsummary'] = 1;
-
-#修复页面移动产生的双重重定向
-$wgFixDoubleRedirects = true;
-
-$wgUploadNavigationUrl = '/wiki/Special:UploadWizard';
-
-$wgForeignUploadTargets = [];
-//$wgAllowSiteCSSOnRestrictedPages = true;
-
-// 工作队列
+// 工作队列：每个请求处理 1 个任务并异步执行。
 $wgJobRunRate = 1;
 $wgRunJobsAsync = true;
 
-//用户偏好默认不监视
+// 用户偏好默认不监视页面。
 $wgDefaultUserOptions['watchdefault'] = 0;
 
-//RateLimit频率限制
+// RateLimit 频率限制：[次数, 秒]。
 $wgRateLimits['edit']['user'] = [ 30, 30 ];
 $wgRateLimits['create']['user'] = [ 30, 30 ];
 
-//最后贡献
+// 条目底部署名作者数量。
 $wgMaxCredits = 3;
 
-## 强制登录使用HTTPS
-$wgSecureLogin = true;
-
-// 密码策略
+// 密码策略。
 $wgPasswordPolicy['policies']['default']['MinimalPasswordLength'] = 8;
 $wgPasswordPolicy['policies']['default']['MaximalPasswordLength'] = 128;
 
+// 允许的跨 wiki 导入来源。
 $wgImportSources = [
-    'ysarchives',
+	'ysarchives',
 	'wikifur-zh',
 ];
 
-// 项目别名配置区
-require_once "/www/wwwroot/mw-utils/FurryWiki-Settings/NameSpaces.php";
+// 项目命名空间别名。
+require_once "$furryWikiSettingsPath/NameSpaces.php";
 
-// 扩展
-$wgExtensionDirectory = "/www/wwwroot/mw-utils/FurryWiki-Extensions";
-require_once "/www/wwwroot/mw-utils/FurryWiki-Extensions/LoadExtensions.php";
+// 扩展（ParserFunctions 字符串函数等设置需在加载前生效）。
+$wgExtensionDirectory = $furryWikiExtensionsPath;
+require_once "$furryWikiExtensionsPath/LoadExtensions.php";
 
-## 此处为用户组和权限信息
-# 保护级别指定
+// 用户组与保护级别。
 $wgAvailableRights[] = 'officialprotected';
 $wgRestrictionLevels[] = 'officialprotected';
 $wgAvailableRights[] = 'templateeditor';
 $wgRestrictionLevels[] = 'templateeditor';
-require_once "/www/wwwroot/mw-utils/FurryWiki-Settings/UserRights.php";
+require_once "$furryWikiSettingsPath/UserRights.php";
 
-//页底
-$wgFooterIcons["copyright"] = [
-	"copyrighticon" => [
-		"src" => "/resources/assets/cc-by-sa.svg",
-		"url" => "https://creativecommons.org/licenses/by-sa/4.0/",
-		"alt" => "知识共享署名-相同方式共享 4.0",
-		"height" => "31",
-		"width" => "88",
-	]
-];
-
-$wgRightsIcon = null;
-
-// Add a link to this page (https://www.mediawiki.org/wiki/?curid=6031)
-// test-desc is an i18n message of the text
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'info' ) {
-        $footerlinks['extra-info'] =
-        Html::rawElement( 'p', [],
-        $skin->msg( 'copyright-info' )->text()// test-desc is an i18n message of the text
-        );
-    };
+## 页脚
+// 核心会根据 $wgRightsIcon/$wgRightsUrl/$wgRightsText 自动生成版权图标；
+// 页脚链接统一使用本地 Title URL，保留原有消息键与链接位置。
+$wgHooks['SkinAddFooterLinks'][] = static function ( \MediaWiki\Skin\Skin $skin, string $key, array &$footerlinks ): void {
+	if ( $key === 'info' ) {
+		$footerlinks['extra-info'] = \MediaWiki\Html\Html::element(
+			'p', [], $skin->msg( 'copyright-info' )->text()
+		);
+		$footerlinks['disclaimer-info'] = \MediaWiki\Html\Html::element(
+			'p', [], $skin->msg( 'disclaimer-info' )->text()
+		);
+	} elseif ( $key === 'places' ) {
+		$links = [
+			'TOS' => [ 'FurryWiki:用户协议', 'TOS-footer' ],
+			'copyrightfooterlink' => [ 'FurryWiki:著作权条例', 'copyright-footerlink' ],
+			'gongyue' => [ 'FurryWiki:百科章程', 'gongyue-info' ],
+			'version' => [ 'Special:Version', 'version-info' ],
+			'REPORT' => [ 'FurryWiki:REPORT', 'REPORT' ],
+		];
+		foreach ( $links as $id => [ $page, $msgKey ] ) {
+			$title = \MediaWiki\Title\Title::newFromText( $page );
+			if ( $title ) {
+				$footerlinks[$id] = \MediaWiki\Html\Html::element(
+					'a',
+					[ 'href' => $title->getLinkURL() ],
+					$skin->msg( $msgKey )->text()
+				);
+			}
+		}
+	}
 };
 
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'info' ) {
-        $footerlinks['disclaimer-info'] = Html::rawElement( 'p', [],
-        $skin->msg( 'disclaimer-info' )->text()// test-desc is an i18n message of the text
-        );
-    };
-};
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'places' ) {
-        $footerlinks['TOS'] = Html::element( 'a',
-            [
-                'href' => 'https://furrywiki.org.cn/wiki/FurryWiki:用户协议',
-            ],
-        $skin->msg( 'TOS-footer' )->text()
-        );
-    };
-};
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'places' ) {
-        $footerlinks['copyrightfooterlink'] = Html::element( 'a',
-            [
-                'href' => 'https://furrywiki.org.cn/wiki/FurryWiki:著作权条例',
-            ],
-        $skin->msg( 'copyright-footerlink' )->text()
-        );
-    };
-};
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'places' ) {
-        $footerlinks['gongyue'] = Html::element( 'a',
-            [
-                'href' => 'https://furrywiki.org.cn/wiki/FurryWiki:百科章程',
-            ],
-        $skin->msg( 'gongyue-info' )->text()
-        );
-    };
-};
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'places' ) {
-        $footerlinks['version'] = Html::element( 'a',
-            [
-                'href' => 'https://furrywiki.org.cn/wiki/Special:version',
-            ],
-        $skin->msg( 'version-info' )->text()
-        );
-    };
-};
-
-$wgHooks['SkinAddFooterLinks'][] = function ( Skin $skin, string $key, array &$footerlinks ) {
-    if ( $key === 'places' ) {
-        $footerlinks['REPORT'] = Html::element( 'a',
-            [
-                'href' => 'https://furrywiki.org.cn/wiki/FurryWiki:REPORT',
-            ],
-        $skin->msg( 'REPORT' )->text()
-        );
-    };
-};
-
-# 启用皮肤.
-# 以下皮肤将自动启用（为什么移到这里：SandboxLink和BetaFeatures需要提前加载）:
-$wgStyleDirectory = "/www/wwwroot/mw-utils/FurryWiki-Skins";
-require_once "/www/wwwroot/mw-utils/FurryWiki-Skins/LoadSkins.php";
-
-// debug only
-$wgReadOnly = false ;
-// Use ?forceprofile=1 to generate a trace log, written to /w/logs/speedscope.json
-	/*
-if ( extension_loaded( 'excimer' ) && isset( $_GET['forceprofile'] ) ) {
-	$excimer = new ExcimerProfiler();
-	$excimer->setPeriod( 0.001 ); // 1ms
-	$excimer->setEventType( EXCIMER_REAL );
-	$excimer->start();
-	register_shutdown_function( function () use ( $excimer ) {
-		$excimer->stop();
-		$data = $excimer->getLog()->getSpeedscopeData();
-		$data['profiles'][0]['name'] = $_SERVER['REQUEST_URI'];
-		file_put_contents( '/www/wwwroot/mwlogs/speedscope-' . ( new DateTime )->format( 'Y-m-d_His_v' ) . '-' . MW_ENTRY_POINT . '.json',
-				json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE ) );
-	} );
-}
-	*/
+## 皮肤加载（放在扩展之后，确保 SandboxLink、BetaFeatures 等已加载）
+$wgStyleDirectory = $furryWikiSkinsPath;
+require_once "$furryWikiSkinsPath/LoadSkins.php";
