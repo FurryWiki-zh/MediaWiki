@@ -131,7 +131,7 @@ $wgResourceLoaderMaxage = [
 
 ## 文件缓存与 CDN
 // 文件缓存将匿名用户页面缓存在本地（与 l10n/gitinfo 分目录存放）。
-$wgUseFileCache = true;
+$wgUseFileCache = false;
 $wgFileCacheDirectory = "$wgCacheDirectory/filecache";
 $wgUseGzip = true; // 文件缓存使用 gzip（需 zlib）
 
