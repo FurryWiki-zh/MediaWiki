@@ -22,6 +22,12 @@ $wgDefaultLanguageVariant = "zh-cn";
 $wgLocaltimezone = "Asia/Shanghai";
 date_default_timezone_set( $wgLocaltimezone );
 
+// 分类按拼音排序（1.46+ 内置 PinyinCollation）。
+// 前置条件：php-intl 扩展且 ICU 支持拼音排序；首次启用需执行 maintenance/updateCollation.php 重建 cl_sortkey。
+if ( class_exists( Collator::class ) && Collator::create( 'zh@collation=pinyin' ) ) {
+	$wgCategoryCollation = 'pinyin-zh';
+}
+
 ## 站点地址与 HTTPS
 // $wgServer 使用协议相对地址，$wgSecureLogin 才能真正生效（1.47 Setup.php 要求）；
 // $wgCanonicalServer 固定为 HTTPS，供规范链接、邮件和 HTTP User-Agent 使用。
@@ -94,6 +100,7 @@ require_once "$furryWikiSettingsPath/DBPassword.php";
 ## 缓存设置
 // 主缓存、解析缓存、消息缓存使用本机共享内存（APCu）；会话缓存使用 Memcached。
 $wgMainCacheType = CACHE_ACCEL;
+$wgMainStash = 'redis-local';
 $wgParserCacheType = CACHE_ACCEL;
 $wgMessageCacheType = CACHE_ACCEL;
 $wgSessionCacheType = CACHE_MEMCACHED;
@@ -110,11 +117,11 @@ $wgSidebarCacheExpiry = 60 * 60 * 24 * 7; // 7 days
 $wgUseLocalMessageCache = true;
 
 // l10n 缓存：静态 PHP 数组文件；manualRecache 时需手动运行 rebuildLocalisationCache.php。
-$wgLocalisationCacheConf = [
-	'store' => 'array',
-	'storeDirectory' => "$wgCacheDirectory/l10n",
-	'manualRecache' => true,
-];
+// 此处必须增量赋值：LocalSettings.php 会整体替换全局变量，缺少 class 键会使
+// ServiceWiring 中 `new $conf['class'](…)` 抛出致命错误，并产生 storeClass 未定义警告。
+$wgLocalisationCacheConf['store'] = 'array';
+$wgLocalisationCacheConf['storeDirectory'] = "$wgCacheDirectory/l10n";
+$wgLocalisationCacheConf['manualRecache'] = true;
 
 // ResourceLoader 缓存控制：版本化资源 30 天，未版本化 5 分钟。
 $wgResourceLoaderMaxage = [
@@ -190,9 +197,9 @@ $wgAllowSiteCSSOnRestrictedPages = true; // 允许受限页面加载站点 CSS
 $wgPFEnableStringFunctions = true; // ParserFunctions 字符串函数（需在扩展加载前设置）
 $wgFixDoubleRedirects = true; // 修复页面移动产生的双重重定向（风险已知，保留）
 
-// 工作队列：每个请求处理 1 个任务并异步执行。
-$wgJobRunRate = 1;
-$wgRunJobsAsync = true;
+// 工作队列：由 cron 定时执行 maintenance/runJobs.php，不占用用户请求。
+// 前置条件：服务器需配置定时任务（建议配合 flock 避免重复运行）。
+$wgJobRunRate = 0;
 
 // 用户偏好默认不监视页面。
 $wgDefaultUserOptions['watchdefault'] = 0;
@@ -263,3 +270,23 @@ $wgHooks['SkinAddFooterLinks'][] = static function ( \MediaWiki\Skin\Skin $skin,
 ## 皮肤加载（放在扩展之后，确保 SandboxLink、BetaFeatures 等已加载）
 $wgStyleDirectory = $furryWikiSkinsPath;
 require_once "$furryWikiSkinsPath/LoadSkins.php";
+
+## 调试
+// 性能剖析：访问 ?forceprofile=1 生成 speedscope 日志（需 excimer 扩展），默认不启用。
+/*
+if ( extension_loaded( 'excimer' ) && isset( $_GET['forceprofile'] ) ) {
+	$excimer = new ExcimerProfiler();
+	$excimer->setPeriod( 0.001 ); // 1ms
+	$excimer->setEventType( EXCIMER_REAL );
+	$excimer->start();
+	register_shutdown_function( static function () use ( $excimer ) {
+		$excimer->stop();
+		$data = $excimer->getLog()->getSpeedscopeData();
+		$data['profiles'][0]['name'] = $_SERVER['REQUEST_URI'];
+		file_put_contents(
+			"$wgCacheDirectory/speedscope-" . ( new DateTime )->format( 'Y-m-d_His_v' ) . '-' . MW_ENTRY_POINT . '.json',
+			json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE )
+		);
+	} );
+}
+*/
